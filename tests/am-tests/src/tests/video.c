@@ -33,16 +33,20 @@ void redraw() {
   io_write(AM_GPU_FBDRAW, 0, 0, NULL, 0, 0, true);
 }
 
-static uint32_t p(int tsc) {
+static uint32_t generate_pixel(int tsc) {
   int b = tsc & 0xff;
   return pixel(b * 6, b * 7, b);
 }
 
 void update() {
-  static int tsc = 0;
+  static int tsc = 0;  //Time Stamp Counter
   static int dx[4] = {0, 1, 0, -1};
   static int dy[4] = {1, 0, -1, 0};
 
+  //d=0: 0, 1 Right
+  //d=1: 1, 0 Down
+  //d=2: 0, -1 Left
+  //d=3: -1: 0 Up
   tsc ++;
 
   for (int i = 0; i < N; i ++)
@@ -51,17 +55,20 @@ void update() {
     }
 
   int init = tsc * 1;
-  canvas[0][0] = p(init); used[0][0] = 1;
+  canvas[0][0] = generate_pixel(init); used[0][0] = 1;
   int x = 0, y = 0, d = 0;
+
   for (int step = 1; step < N * N; step ++) {
+    
     for (int t = 0; t < 4; t ++) {
       int x1 = x + dx[d], y1 = y + dy[d];
       if (x1 >= 0 && x1 < N && y1 >= 0 && y1 < N && !used[x1][y1]) {
         x = x1; y = y1;
         used[x][y] = 1;
-        canvas[x][y] = p(init + step / 2);
+        canvas[x][y] = generate_pixel(init + step / 2);
         break;
       }
+
       d = (d + 1) % 4;
     }
   }
